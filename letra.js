@@ -99,8 +99,8 @@ const tidy=s=>s.replace(/(\p{Ll})(\p{Lu}+)(?=\p{Ll}|\b)/gu,(_,a,b)=>a+b.toLowerC
 async function readStrip(c,E){const w=c.width,h=48,d=c.getContext('2d').getImageData(0,0,w,h).data,f=new Float32Array(3*h*w);for(let i=0;i<w*h;i++)for(let k=0;k<3;k++)f[k*w*h+i]=(d[i*4+2-k]/255-.5)/.5;
   const o=await E.s.run({[E.s.inputNames[0]]:new ort.Tensor('float32',f,[1,3,h,w])}),t=o[E.s.outputNames[0]],[,T,C]=t.dims,v=t.data;let s='',last=0,sum=0,n=0;
   for(let i=0;i<T;i++){let b=0,m=-1;for(let j=0;j<C;j++)if(v[i*C+j]>m){m=v[i*C+j];b=j}if(b&&b!==last){s+=E.set[b-1]??' ';sum+=m;n++}last=b}return{text:tidy(s.replace(/\s+/g,' ').trim()),conf:n?sum/n:0}}
-async function read(strokes,on){const E=await engine(),G=group(strokes),R=new Map(neat(strokes,{k:1,width:1e6}).res.map(r=>[r.old,r.pts])),out=[],used=[];let i=0,py=null;
+async function read(strokes,on){const E=await engine(),G=group(strokes),R=new Map(neat(strokes,{k:1,width:1e6}).res.map(r=>[r.old,r.pts])),out=[],used=[],ys=[];let i=0,py=null;
   for(const l of G.lines){on?.(++i,G.lines.length);const it=l.words.flatMap(w=>w.m.map(m=>R.get(m.s)||m.s.pts)),r=await readStrip(strip(it),E);
-    if(/[\p{L}\p{N}]/u.test(r.text)){used.push(...l.words.flatMap(w=>w.m.map(m=>m.s)));if(py!=null&&l.cy-py<G.H*.6)out[out.length-1]+=' '+r.text;else out.push(r.text);py=l.cy}await new Promise(r=>setTimeout(r))}
-  return{text:out.join('\n'),used}}
+    if(/[\p{L}\p{N}]/u.test(r.text)){used.push(...l.words.flatMap(w=>w.m.map(m=>m.s)));if(py!=null&&l.cy-py<G.H*.6)out[out.length-1]+=' '+r.text;else{out.push(r.text);ys.push(Math.round(l.cy))}py=l.cy}await new Promise(r=>setTimeout(r))}
+  return{text:out.join('\n'),used,ys}}
 return{neat,group,measure,read,readStrip,strip,engine,has,fetchAll}})();
